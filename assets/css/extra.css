@@ -136,13 +136,40 @@ a.link-hover {
 }
 
 #posts-holder {
-    .author-image {
-        width: 1lh;
-        height: 1lh;
+    .atproto-post {
+        display: flex;
+        align-items: stretch;
+        gap: calc(var(--spacing) * 2);
+        width: 100%;
+    }
+
+    .post-main {
+        flex: 1;
+    }
+
+    .post-gutter {
+        display: flex;
+        gap: calc(var(--spacing) * 1);
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .post-has-reply.post-gutter-rest {
+        height: 100%;
+        width: 0;
+        border-style: var(--tw-border-style);
+        border-width: 1px;
+        border-color: var(--color-table-border);
+        margin-bottom: calc(var(--spacing) * 1);
+    }
+
+    .author-image:not(.embed .author-image) {
+        width: calc(var(--spacing) * 8);
+        height: calc(var(--spacing) * 8);
         border-radius: 100%;
         margin-left: 0px;
         float: left;
-        margin-right: 0.25lh;
+        margin-right: 0;
     }
 
     img:not(.author-image) {
@@ -150,12 +177,14 @@ a.link-hover {
         width: unset;
     }
 
-    > *:not(:last-child) {
-        border-bottom-style: var(--tw-border-style);
-        border-bottom-width: 1px;
-        border-bottom-color: var(--color-table-border);
-        padding-bottom: calc(var(--spacing) * 4);
-        margin-bottom: calc(var(--spacing) * 6);
+    > .atproto-post:not(:last-child) {
+        > * > .post-content {
+            border-bottom-style: var(--tw-border-style);
+            border-bottom-width: 1px;
+            border-bottom-color: var(--color-table-border);
+            padding-bottom: calc(var(--spacing) * 4);
+            margin-bottom: calc(var(--spacing) * 6);
+        }
     }
 
     .image-row {
@@ -164,7 +193,6 @@ a.link-hover {
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         scroll-behavior: smooth;
-        flex: 0 0 row;
         container-type: inline-size;
     }
 
@@ -173,7 +201,16 @@ a.link-hover {
     }
 
     .review-ratings {
-        margin-bottom: calc(var(--spacing) * 1);
+        margin-bottom: calc(var(--spacing) * 2);
+        color: var(--color-foreground-disabled);
+        font-size: var(--text-sm);
+        display: flex;
+
+        .font-awesome-icon {
+            height: 100%;
+            vertical-align: 0;
+            height: 1em;
+        }
     }
 
     .image-row, .embed {
@@ -185,15 +222,6 @@ a.link-hover {
         border-width: 1px;
         border-color: var(--color-table-border);
         padding: calc(var(--spacing) * 4);
-    }
-
-    .font-awesome-icon {
-        box-sizing: content-box;
-        display: inline-block;
-        height: 1em;
-        overflow: visible;
-        vertical-align: -0.125em;
-        width: 1.25em;
     }
 
     .post-header-view {

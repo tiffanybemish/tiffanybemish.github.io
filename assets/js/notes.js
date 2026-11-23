@@ -72,10 +72,50 @@ const getNextPost = async () => {
 };
 
 const getRecord = async (did, collection, rkey) => {
+    const pds = did == "{{ site.atproto.did }}" ? "{{ site.atproto.pds }}" : "https://slingshot.microcosm.blue/";
+
     const found = await window.fetch(
-        `{{ site.atproto.pds }}xrpc/com.atproto.repo.getRecord?repo=${did}&collection=${collection}&rkey=${rkey}`
+        `${pds}xrpc/com.atproto.repo.getRecord?repo=${did}&collection=${collection}&rkey=${rkey}`
     );
     return await found.json();
+}
+
+const getSelfReplies = async (subject) => {
+    const replySources = {
+        "app.bsky.feed.post": "reply.parent.uri",
+        // "social.popfeed.feed.review": "", // Not implemented for now -- would need popfeed notes support
+        "app.zeens.post": "reply.parent.uri"
+    };
+    const did = "{{ site.atproto.did }}";
+
+    let out = undefined;
+
+    for (const key in replySources) {
+        const params = new URLSearchParams({
+            subject: subject,
+            source: `${key}:${replySources[key]}`,
+            did: did,
+            limit: 1,
+            reverse: true
+        });
+        const results = await window.fetch(
+            `https://constellation.microcosm.blue/xrpc/blue.microcosm.links.getBacklinks?${params.toString()}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            }
+        )
+        const body = await results.json();
+        if (body.records?.length > 0) {
+            const found = body.records[0];
+            const post = await getRecord(did, key, found.rkey);
+            if (out === undefined || new Date(post.value.createdAt) > new Date(out.value.createdAt)) {
+                out = post;
+            }
+        }
+    }
+    return out;
 }
 
 const profiles = {};
@@ -83,28 +123,20 @@ const getProfile = async (did) => {
     if (profiles[did] !== undefined) {
         return profiles[did];
     }
-    const found = await window.fetch(
-        `{{ site.atproto.pds }}xrpc/com.atproto.repo.getRecord?repo=${did}&collection=app.bsky.actor.profile&rkey=self`
-    );
-    if (!found.ok) {
-        profiles[did] = {
-            name: "Unknown"
-        };
-        return profiles[did];
-    }
     try {
-        const body = await found.json();
+        const body = await getRecord(did, "app.bsky.actor.profile", "self");
         const name = body?.value?.displayName ?? "Unknown";
         const avatar_ref = body?.value?.avatar?.ref?.$link;
         const out = {
             name: name
         };
         if (avatar_ref !== undefined) {
-            out.avatar = `https://cdn.bsky.app/img/feed_fullsize/plain/${did}/${avatar_ref}`
+            out.avatar = `https://cdn.bsky.app/img/avatar/plain/${did}/${avatar_ref}`
         }
         profiles[did] = out;
         return profiles[did];
-    } catch {
+    } catch (e) {
+        console.error(e);
         profiles[did] = {
             name: "Unknown"
         };
@@ -120,7 +152,7 @@ const permalink = (did) => {
     }
 }
 
-const formatPost = async (did, key, post) => {
+const formatPost = async (did, key, post, embed) => {
     const decoder = new TextDecoder();
     const plainText = (bytes) => {
         const element = document.createElement("span");
@@ -130,10 +162,6 @@ const formatPost = async (did, key, post) => {
     }
 
     // Shared logic:
-    if (post.value?.reply !== undefined) {
-        return undefined;
-    }
-
     const facets = post.value.facets ?? [];
     facets.sort((a, b) => a.index.byteStart - b.index.byteStart);
     const bytes = new TextEncoder().encode(post.value.text);
@@ -187,6 +215,7 @@ const formatPost = async (did, key, post) => {
         poster.classList.add("review-poster");
 
         let rating = post.value.rating;
+        const fullRating = rating;
 
         const star = `{% fontawesome "solid", "star" %}`;
         const half_star = `{% fontawesome "solid", "star-half-stroke" %}`;
@@ -204,12 +233,12 @@ const formatPost = async (did, key, post) => {
         }
 
         const ratingDiv = document.createElement("div");
-        const ratingSmall = document.createElement("small");
-        ratingDiv.appendChild(ratingSmall);
+        ratingDiv.role = "img";
+        ratingDiv.ariaLabel = `${(fullRating/2).toFixed(1).replace(/\.?0+$/, "")}/5 stars`;
         elementsOut.push(ratingDiv);
-        ratingSmall.innerHTML = ratingString;
+        ratingDiv.innerHTML = ratingString;
         ratingDiv.classList.add("review-ratings");
-        for (const child of ratingSmall.querySelectorAll("svg")) {
+        for (const child of ratingDiv.querySelectorAll("svg")) {
             child.classList.add("font-awesome-icon");
         }
     }
@@ -267,7 +296,7 @@ const formatPost = async (did, key, post) => {
                     const embed_rkey = match.groups["rkey"];
                     if (collections.includes(embed_collection)) {
                         const inner_post = await getRecord(embed_did, embed_collection, embed_rkey);
-                        const rendered_inner = await formatPost(embed_did, embed_collection, inner_post);
+                        const rendered_inner = await formatPost(embed_did, embed_collection, inner_post, true);
                         rendered_inner.classList.add("embed");
                         elementsOut.push(rendered_inner);
                     }
@@ -342,33 +371,49 @@ const formatPost = async (did, key, post) => {
         }
     }
 
-    const holder = document.createElement("div");
+    const postElement = document.importNode(document.getElementById("post-template").content, true).querySelector(".atproto-post");
+
+    const holder = postElement.querySelector(".post-content");
     for (const element of elementsOut) {
         holder.appendChild(element);
     }
 
-    const header = document.importNode(document.getElementById("post-header").content, true);
+    const regex = /^at:\/\/(?<did>[^/]+)\/(?<collection>[^/]+)\/(?<rkey>[^/]+)$/;
+    const match = post.uri.match(regex);
+    const rkey = match.groups["rkey"];
+
     const createdAtDate = new Date(post.value.createdAt);
-    header.querySelector(".post-header-time").setAttribute("datetime", createdAtDate.toISOString());
-    header.querySelector(".post-header-time").textContent = createdAtDate.toLocaleDateString(undefined, {
+    postElement.querySelector(".post-header-time").setAttribute("datetime", createdAtDate.toISOString());
+    postElement.querySelector(".post-header-time").textContent = createdAtDate.toLocaleDateString(undefined, {
         month: "short",
         day: "numeric",
         year: "numeric"
     });
+    if (did === "{{ site.atproto.did }}") {
+        const timeElement = postElement.querySelector(".post-header-time");
+        const link = document.createElement("a");
+        link.classList.add("link-plain");
+        const url = new URL(window.location.href);
+        url.searchParams.set('collection', key);
+        url.searchParams.set('rkey', rkey);
+        link.href = url.toString();
+        timeElement.before(link);
+        link.append(timeElement);
+    }
     const profile = await getProfile(did);
-    header.querySelector(".post-header-name").textContent = profile.name;
-    header.querySelector(".post-header-name").setAttribute("href", permalink(did));
+    postElement.querySelector(".post-header-name").textContent = profile.name;
+    postElement.querySelector(".post-header-name").setAttribute("href", permalink(did));
     if (profile.avatar !== undefined) {
-        header.querySelector(".post-header-image").setAttribute("src", profile.avatar);
+        postElement.querySelector(".post-header-image").setAttribute("src", profile.avatar);
+    }
+    if (embed) {
+        postElement.querySelector(".post-header-who").prepend(postElement.querySelector(".post-header-image"));
+        postElement.querySelector(".post-gutter").remove();
     }
 
     let share_name = "";
     let share_link = "";
     let share_symbol = "";
-    console.log(post);
-    const regex = /^at:\/\/(?<did>[^/]+)\/(?<collection>[^/]+)\/(?<rkey>[^/]+)$/;
-    const match = post.uri.match(regex);
-    const rkey = match.groups["rkey"];
     if (key == "app.bsky.feed.post") {
         share_name = "Bluesky";
         share_symbol = `{% fontawesome "brands", "bluesky" %} `;
@@ -380,15 +425,31 @@ const formatPost = async (did, key, post) => {
         share_name = "Zeens";
         share_link = `https://zeens.app/profile/${did}/post/${rkey}`;
     }
-    header.querySelector(".post-header-view-name").textContent = share_name;
-    header.querySelector(".post-header-view-symbol").innerHTML = share_symbol;
-    header.querySelector(".post-header-view-link").setAttribute("href", share_link)
+    postElement.querySelector(".post-header-view-name").textContent = share_name;
+    postElement.querySelector(".post-header-view-symbol").innerHTML = share_symbol;
+    postElement.querySelector(".post-header-view-link").setAttribute("href", share_link)
 
-    const postElement = document.createElement("div");
-    postElement.appendChild(header);
-    postElement.appendChild(holder);
+    if (!embed) {
+        const elementList = document.createDocumentFragment();
+        elementList.append(postElement);
 
-    return postElement;
+        const reply = await getSelfReplies(post.uri);
+        if (reply !== undefined) {
+            const regex = /^at:\/\/(?<did>[^/]+)\/(?<collection>[^/]+)\/(?<rkey>[^/]+)$/;
+            const match = reply.uri.match(regex);
+            const reply_collection = match.groups["collection"];
+            const reply_did = match.groups["did"];
+            const formattedReply = await formatPost(reply_did, reply_collection, reply, embed);
+            if (formattedReply !== undefined) {
+                elementList.append(formattedReply);
+                postElement.querySelector(".post-gutter-rest")?.classList?.add("post-has-reply");
+            }
+        }
+
+        return elementList;
+    } else {
+        return postElement;
+    }
 };
 
 let isLoading = false;
@@ -402,7 +463,18 @@ const getMorePosts = async () => {
         if (nextPost === undefined) return;
         const [key, post] = nextPost;
         if (post === undefined) return;
-        let postContent = await formatPost("{{ site.atproto.did }}", key, post);
+
+        if (post.value?.reply !== undefined) {
+            // Replies, we do not format normally
+            return;
+        }
+        if (post.value?.crossPosts?.bluesky !== undefined) {
+            // Cross post of bluesky post, do not display
+            return;
+        }
+
+        let postContent = await formatPost("{{ site.atproto.did }}", key, post, false);
+
         if (postContent === undefined) return;
         postsHolder.appendChild(postContent);
     } catch (e) {
@@ -413,22 +485,31 @@ const getMorePosts = async () => {
     }
 }
 
-let isAdding = false;
-const observer = new IntersectionObserver(
-    async (entries) => {
-        if (!isAdding && !noMorePosts && entries[entries.length - 1].isIntersecting) {
-            observer.unobserve(sentinel);
-            isAdding = true;
-            await getMorePosts();
-            isAdding = false;
-            observer.observe(sentinel);
+const params = new URLSearchParams(window.location.search);
+const collection = params.get("collection");
+const rkey = params.get("rkey");
+if (collection !== null && rkey !== null) {
+    let post = await getRecord("{{ site.atproto.did }}", collection, rkey);
+    let postContent = await formatPost("{{ site.atproto.did }}", collection, post, false);
+    postsHolder.appendChild(postContent);
+} else {
+    let isAdding = false;
+    const observer = new IntersectionObserver(
+        async (entries) => {
+            if (!isAdding && !noMorePosts && entries[entries.length - 1].isIntersecting) {
+                observer.unobserve(sentinel);
+                isAdding = true;
+                await getMorePosts();
+                isAdding = false;
+                observer.observe(sentinel);
+            }
+        },
+        {
+            root: null,
+            rootMargin: '500px',
+            threshold: 0.1
         }
-    },
-    {
-        root: null,
-        rootMargin: '500px',
-        threshold: 0.1
-    }
-);
+    );
 
-observer.observe(sentinel);
+    observer.observe(sentinel);
+}

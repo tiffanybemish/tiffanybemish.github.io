@@ -3,19 +3,27 @@ layout: default
 id: index
 author: Luke Bemish
 ---
-<template id="post-header">
-    <div style="margin-bottom: calc(var(--spacing) * 2); display: flex; flex-direction: row; flex-wrap: wrap; row-gap: calc(var(--spacing) * 2);">
-        <div>
+<template id="post-template"><div class="atproto-post">
+    <div class="post-gutter">
         <img class="author-image post-header-image">
-        <strong class="author-name" itemprop="author" itemscope itemtype="http://schema.org/Person"><a class="link-plain post-header-name"></a></strong>
-        on
-        <time class="post-header-time"></time>
-        </div><div class="expand"></div>
-        <div>
-        <span class="post-header-view"><a class="post-header-view-link link-plain" style target="_blank"><span class="post-header-view-symbol"></span>View on <span class="post-header-view-name"></span></a></span>
+        <div class="post-gutter-rest"></div>
+    </div>
+    <div class="post-main">
+    <div class="post-header">
+        <div style="margin-bottom: calc(var(--spacing) * 2); display: flex; flex-direction: row; flex-wrap: wrap; row-gap: calc(var(--spacing) * 2);">
+            <div class="post-header-who">
+            <strong class="author-name" itemprop="author" itemscope itemtype="http://schema.org/Person"><a class="link-plain post-header-name"></a></strong>
+            on
+            <time class="post-header-time"></time>
+            </div><div class="expand"></div>
+            <div>
+            <span class="post-header-view"><a class="post-header-view-link link-plain" style target="_blank"><span class="post-header-view-symbol"></span>View on <span class="post-header-view-name"></span></a></span>
+            </div>
         </div>
     </div>
-</template>
+    <div class="post-content"></div>
+    </div>
+</div></template>
 <main>
 <div id="posts-holder"></div>
 <div id="scroll-sentinel" style="min-height: 1px; min-width: 1px; margin-top: 0px;"></div>
