@@ -65,7 +65,7 @@ social:
     share_url: https://bsky.app/intent/compose/?
     share_link: text=
   - icon: mastodon
-    url: https://mastodon.social/tiffanybemish
+    url: https://mastodon.social/@tiffanybemish
     me: true
     class: u-url
   - icon: pixelfed
