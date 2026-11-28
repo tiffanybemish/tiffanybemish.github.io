@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'Custom Repository Metadata Formats, or, PyPI in Gradle'
-author: Luke Bemish
+author: Tiffany Bemish
 categories:
   - Gradle Dependencies
 redirect_from:
@@ -41,7 +41,7 @@ Gradle has no native system for supporting repository layouts other than `ivy` a
 For this post, I've picked an example of a metadata format Gradle doesn't natively support: PyPI packages. [PyPI](https://pypi.org/), or the Python Package Index, is a repository of Python packages. Packages have dependencies, versions, and potentially multiple possible sets of artifacts or dependencies per version (e.g. for different platforms, or different Python versions). Overall, though, there's nothing that _shouldn't_ be possible to map onto Gradle's dependency model, if we use some creativity.
 
 > [!NOTE]
-> In the last few blog posts, the examples have mostly been in Groovy, as if they were in a buildscript; this post will include mostly examples written in Java, though, as if this were a Gradle plugin. The corresponding code is available on [GitHub](https://github.com/lukebemish/pypi-in-gradle-demo).
+> In the last few blog posts, the examples have mostly been in Groovy, as if they were in a buildscript; this post will include mostly examples written in Java, though, as if this were a Gradle plugin. The corresponding code is available on [GitHub](https://github.com/tiffanybemish/pypi-in-gradle-demo).
 
 ## Building a custom format
 
@@ -159,7 +159,7 @@ getResources().withResource(String.format("%s/%s/json", id.getName(), id.getVers
 });
 ```
 
-As noted, I've skipped over all the boring details of parsing the metadata, translating python version ranges into gradle version ranges, and so forth (though if you're curious, my implementation is available on the [GitHub repo](https://github.com/lukebemish/pypi-in-gradle-demo)). The general idea here is to attach the necessary dependencies to each variant based on the metadata; the version ranges are turned into `strictly` version ranges, as the version ranges in PyPI's metadata represent exact versions that the transitive dependencies must match, not ranges that could possibly be upgraded.
+As noted, I've skipped over all the boring details of parsing the metadata, translating python version ranges into gradle version ranges, and so forth (though if you're curious, my implementation is available on the [GitHub repo](https://github.com/tiffanybemish/pypi-in-gradle-demo)). The general idea here is to attach the necessary dependencies to each variant based on the metadata; the version ranges are turned into `strictly` version ranges, as the version ranges in PyPI's metadata represent exact versions that the transitive dependencies must match, not ranges that could possibly be upgraded.
 
 > [!NOTE]
 > Why do I have separate variants set up for the source distributions for each platform when the actual source is platform-independent? Well, while the artifact is the same for each of those, the transitive dependencies may be platform-specific. This wouldn't be necessary if you decided that the source distribution shouldn't expose its transitive dependencies, instead, like java sources jars normally are.

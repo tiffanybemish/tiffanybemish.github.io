@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'This Blog is Now Federated: ActivityPub and AT Protocol'
-author: Luke Bemish
+author: Tiffany Bemish
 description: Implementing ActivityPub and AT Protocol for a static site
 ---
 
@@ -34,14 +34,14 @@ try and get that working on this blog.
 This blog is not a WordPress site, nor does it use any content management system with built-in support for either of these
 protocols, so I needed to throw together my own solution. The actual protocols have specs (to varying degrees of
 completeness, notes later...) that I could implement, but this site is completely static. It's hosted on GitHub Pages (in fact you can see the
-source code that generates it [here](https://github.com/lukebemish/lukebemish.github.io)), and uses Jekyll, some ludicrously
+source code that generates it [here](https://github.com/tiffanybemish/tiffanybemish.github.io)), and uses Jekyll, some ludicrously
 overengineered Liquid templates, and some terrible shenanigans with custom Jekyll plugins to throw together the HTML that
 GitHub serves. The whole thing is then behind Cloudflare's CDN.
 
 Federation is handled by a separate service running under `blog.lukebemish.dev`. The Jekyll build of this site creates artifacts that
 this service can watch, to see changes to post content or new posts, and then this service does
 all the active bits necessary for federation. Since I've been trying to learn more Rust lately anyhow, I decided
-to write this service in Rust using axum for HTTP routing; the source code is available [here](https://github.com/lukebemish/federated-blog).
+to write this service in Rust using axum for HTTP routing; the source code is available [here](https://github.com/tiffanybemish/federated-blog).
 
 ## ActivityPub
 

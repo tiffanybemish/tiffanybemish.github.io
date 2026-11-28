@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'Modules, Configurations, and Variants, Oh My!'
-author: Luke Bemish
+author: Tiffany Bemish
 categories:
   - Gradle Dependencies
 redirect_from:

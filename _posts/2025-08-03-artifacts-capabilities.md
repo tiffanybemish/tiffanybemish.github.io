@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'Artifacts and Capabilities'
-author: Luke Bemish
+author: Tiffany Bemish
 categories:
   - Gradle Dependencies
 redirect_from:

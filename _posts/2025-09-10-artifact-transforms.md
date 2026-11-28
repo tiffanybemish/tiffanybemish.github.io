@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'Why Is My Artifact Transform Failing?'
-author: Luke Bemish
+author: Tiffany Bemish
 categories:
   - Gradle Dependencies
 redirect_from:

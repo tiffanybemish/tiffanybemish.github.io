@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'Gradle Dependency Resolution Shorts: Publication Coordinates, Redux'
-author: Luke Bemish
+author: Tiffany Bemish
 categories:
   - Gradle Dependencies
 ---

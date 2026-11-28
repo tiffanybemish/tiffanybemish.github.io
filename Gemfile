@@ -26,7 +26,7 @@ group :jekyll_plugins do
   gem 'jekyll-webp'
 end
 
-source 'https://rubygems.pkg.github.com/lukebemishprojects' do 
+source 'https://rubygems.pkg.github.com/tiffanybemishprojects' do
   group :jekyll_plugins do
     gem 'unified-docs-theme'
   end
