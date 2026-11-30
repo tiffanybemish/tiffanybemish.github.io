@@ -12,8 +12,10 @@ document.addEventListener("DOMContentLoaded", () => {
 <link rel="alternate" type="application/activity+json" href="{{ site.activity-pub.actor }}/objects{{ page.activitypub-note.url }}" />
 {%- endif %}
 {% if page.atproto-rkey -%}
+<link rel="site.standard.publication" href="at://{{ site.atproto.did }}/site.standard.publication/{{ site.atproto.publication-rkey }}" />
 <link rel="site.standard.document" href="at://{{ site.atproto.did }}/site.standard.document/{{ page.atproto-rkey }}" />
 {%- endif %}
 {% if page.url == "/" -%}
+<link rel="site.standard.publication" href="at://{{ site.atproto.did }}/site.standard.publication/{{ site.atproto.publication-rkey }}" />
 <link rel="alternate me" type="application/activity+json" href="{{ site.activity-pub.actor }}" />
 {%- endif %}
