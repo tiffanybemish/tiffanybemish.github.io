@@ -1,6 +1,22 @@
 @layer theme {
     :root, :host {
         --color-foreground-link: light-dark(oklch(45.5% 0.188 13.697), oklch(64.5% 0.246 16.439));
+
+        --color-page-foreground: light-dark(
+            oklch(21.8% 0.008 223.9),
+            color-mix(in oklab, oklch(92.5% 0.005 214.3) 25%, oklch(96.3% 0.002 197.1))
+        );
+        --color-page-background: light-dark(
+            color-mix(in oklab, oklch(92.5% 0.005 214.3) 25%, oklch(96.3% 0.002 197.1)),
+            oklch(21.8% 0.008 223.9)
+        );
+        --color-table-odd: light-dark(
+            color-mix(in oklab, oklch(87.2% 0.007 219.6) 25%, oklch(92.5% 0.005 214.3)),
+            oklch(27.5% 0.011 216.9)
+        );
+        --color-table-border: light-dark(oklch(72.3% 0.014 214.4), oklch(45% 0.017 213.2));
+
+        --color-foreground-disabled: oklch(56% 0.021 213.5);
     }
 }
 
