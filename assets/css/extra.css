@@ -17,6 +17,11 @@
         --color-table-border: light-dark(oklch(72.3% 0.014 214.4), oklch(45% 0.017 213.2));
 
         --color-foreground-disabled: oklch(56% 0.021 213.5);
+
+        /* Preserve tailwind sans-serif stack just in case */
+        --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+            "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+            "Segoe UI Symbol", "Noto Color Emoji";
     }
 }
 
