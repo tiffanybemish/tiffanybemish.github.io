@@ -1,3 +1,9 @@
+@layer theme {
+    :root, :host {
+        --color-foreground-link: light-dark(oklch(45.5% 0.188 13.697), oklch(64.5% 0.246 16.439));
+    }
+}
+
 .author-image {
     width: 1lh;
     height: 1lh;
@@ -227,10 +233,17 @@ a.link-hover {
     .post-header-view {
         border-radius: 100dvw;
         padding-inline: calc(var(--spacing) * 1.5);
-        background-color: var(--color-foreground-disabled);
+        color: light-dark(var(--color-page-background), var(--color-page-foreground));
+        background-color: light-dark(var(--color-foreground-disabled), var(--color-table-border));
         &:hover, &:active {
             background-color: var(--color-foreground-link);
+            &, .post-header-view-link {
+                color: light-dark(var(--color-page-background), var(--color-page-foreground));
+            }
         }
-        color: var(--color-page-background);
     }
+}
+
+a:hover, a:active {
+    color: var(--color-foreground-link);
 }
