@@ -13,9 +13,7 @@ function initializeShelfVotes() {
           ? items[0]
           : items.reduce((a, b) => (b.vote_count > a.vote_count ? b : a));
         el.innerHTML = `
-        <a href="${item.shelf_url}" target="_blank" rel="noopener noreferrer" title="vote on shelf.cafe" class="invert-link">
-          ${item.vote_count || ''}\u25B2
-        </a>`;
+        <a href="${item.shelf_url}" target="_blank" rel="noopener noreferrer" title="vote on shelf.cafe" class="invert-link">${item.vote_count || ''}\u25B2</a>`;
       })
       .catch(() => el.remove());
   });
