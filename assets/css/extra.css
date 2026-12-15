@@ -89,6 +89,24 @@
     overflow: visible;
 }
 
+a.invert-link {
+    color: var(--color-page-background);
+    background-color: var(--color-foreground-disabled);
+    &:hover, &:active {
+        color: var(--color-page-background);
+        background-color: var(--color-foreground-link);
+    }
+    padding-inline: 0.25em;
+    border-radius: 0.25em;
+    &[href*="://"]::after {
+        display: none;
+        width: 0;
+        height: 0;
+        clip-path: none;
+        content: none;
+    }
+}
+
 .expand {
     flex: 1;
 }
