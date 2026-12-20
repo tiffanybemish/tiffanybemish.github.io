@@ -3,6 +3,10 @@ layout: post
 title: 'This Blog is Now Federated: ActivityPub and AT Protocol'
 author: Tiffany Bemish
 description: Implementing ActivityPub and AT Protocol for a static site
+tags:
+  - ActivityPub
+  - AT Protocol
+  - Atmosphere
 ---
 
 While I'll admit to occasionally doomscrolling as much as anyone, historically I haven't actually posted much on short-form

@@ -1,4 +1,15 @@
 {% seo %}
+{% if page.categories and page.categories.size > 0 %}
+<meta property="article:section" content="{{ page.categories | first }}">
+{% for category in page.categories offset: 1 %}
+<meta property="article:tag" content="{{ category }}">
+{% endfor -%}
+{% endif -%}
+{% if page.tags and page.tags.size > 0 %}
+{% for tag in page.tags %}
+<meta property="article:tag" content="{{ tag }}">
+{% endfor -%}
+{% endif -%}
 <link rel="alternate" type="application/atom+xml" href="/feed.xml">
 <script src="https://secure.gravatar.com/js/gprofiles.js"></script>
 <script>

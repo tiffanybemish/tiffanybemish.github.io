@@ -3,6 +3,9 @@ layout: post
 title: "I Don’t Use AI, and Neither Should You"
 author: Tiffany Bemish
 date: 2026-11-29 21:35:00 -0500
+tags:
+  - Artificial Intelligence
+  - Artificial Pseudointelligence
 ---
 
 I don’t like modern “AI”, and you shouldn’t either. Over the last couple of years, I’ve watched large language models (LLMs) and related tools push their way further and further into the public eye. Living in New York City, the majority of subway ads now advertise some sort of “AI” product or another, and the same story holds true in airports and online. I’ve watched my peers and coworkers adopt Claude and Copilot and ChatGPT into their daily lives, and Google makes it increasingly hard to get search results without staring at its “AI Overview” first. But overall? I’ve been… unimpressed.

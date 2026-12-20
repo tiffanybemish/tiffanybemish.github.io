@@ -17,7 +17,7 @@ author: Tiffany Bemish
             <h1 class="actually-first"><a class="p-name u-url u-uid link-plain" href="{{ site.authors['Tiffany Bemish'].permalink }}" rel="me">{{ site.author }}</a></h1>
             <p class="p-note">{{ site.description }}</p>
             <div class="custom-links">
-                {% for social in site.social %}
+                {% for social in site.social_links %}
                     {% if social.url %}
                         <a class="alt-link icon-{{ social.icon }} page-social-link{% if social.class %} {{ social.class }}{% endif%}" href="{{ social.url }}"{% if social.desc %} title="{{ social.desc }}"{% endif %}{% if social.me %} rel="me"{% endif %}>
                             {%- capture _fa_category -%}{% if social.icon_category %}{{ social.icon_category }}{% else %}brands{% endif %}{%- endcapture %}

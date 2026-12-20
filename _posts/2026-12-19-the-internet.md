@@ -3,6 +3,9 @@ layout: post
 title: "A Love Letter to the Internet"
 author: Tiffany Bemish
 date: 2026-12-19 01:13:00 -0500
+tags:
+- Open Web
+- Social Media
 ---
 
 I recently read [xkcd #3338](https://xkcd.com/3338), "Internet Friends". If you haven't already, read it. Randall Munroe is as genius as always. It was depressing but subtly hopeful, and made me feel nostalgia for an internet that I never lived through. Which was weird, but got me thinking about the web today and what I feel is wrong with it, but also about what I love about the internet.

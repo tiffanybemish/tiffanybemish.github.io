@@ -49,6 +49,15 @@ authors:
     fediverse: "@blog@blog.lukebemish.dev"
     permalink: https://tiffanybemish.dev/
 social:
+  name: Tiffany Bemish
+  links:
+    - https://github.com/tiffanybemish
+    - https://bsky.app/profile/tiffanybemish.dev
+    - https://mastodon.social/@tiffanybemish
+    - https://gram.social/tiffanybemish
+    - https://www.linkedin.com/in/luke-bemish/
+    - https://orcid.org/0009-0006-8214-8050
+social_links:
   - icon: envelope
     icon_category: solid
     url: mailto:tiffany@tiffanybemish.dev
