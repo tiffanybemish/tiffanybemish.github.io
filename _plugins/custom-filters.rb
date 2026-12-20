@@ -24,27 +24,33 @@ module CustomFilters
         fragment = Nokogiri::HTML5::DocumentFragment.parse(input)
 
         site = @context.registers[:site]
-        baseurl = site.config['url']
+        baseurl = "#{site.config['url']}#{site.config['baseurl']}"
+        page = @context.registers[:page]
+        pageurl = "#{baseurl}#{page['url']}"
 
         fragment.css('img').each do |img|
-            absolute_item(baseurl, 'src', img)
+            absolute_item(baseurl, pageurl, 'src', img)
         end
 
         fragment.css('a').each do |link|
-            absolute_item(baseurl, 'href', link)
+            absolute_item(baseurl, pageurl, 'href', link)
         end
 
         fragment.to_html.strip
     end
 
-    private def absolute_item(baseurl, url_attr, item)
+    private def absolute_item(baseurl, pageurl, url_attr, item)
         src = item.attr(url_attr)
 
         uri = URI.parse(src)
 
         return unless uri.host.nil?
 
-        new_uri = URI.join(baseurl, src)
+        new_uri = if src.start_with?("/")
+            URI.join(baseurl, src)
+        else
+            URI.join(pageurl, src)
+        end
         item.set_attribute(url_attr, new_uri)
     end
 end
