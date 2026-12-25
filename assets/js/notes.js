@@ -179,6 +179,7 @@ const formatPost = async (did, key, post, embed) => {
         poster.style.display = "flex";
         poster.style.gap = "calc(var(--spacing) * 4)";
         poster.style.flexDirection = "row";
+        poster.style.flexWrap = "wrap";
         poster.style.alignItems = "center";
         poster.appendChild(img);
         elementsOut.push(poster);
@@ -339,6 +340,7 @@ const formatPost = async (did, key, post, embed) => {
                 posterBox.appendChild(poster);
                 poster.style.display = "flex";
                 poster.style.gap = "calc(var(--spacing) * 4)";
+                poster.style.flexWrap = "wrap";
                 poster.style.flexDirection = "row";
                 poster.style.alignItems = "center";
 
